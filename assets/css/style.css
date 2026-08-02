@@ -1546,6 +1546,44 @@ html[dir="rtl"] .laser-highlight-title{
   /* Inset from edges on full-bleed slides */
   margin-inline: 0;
 }
+.projects-carousel-dots{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+  padding: 0 12px;
+  position: relative;
+  z-index: 4;
+}
+.projects-carousel-dot{
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255,255,255,.28);
+  cursor: pointer;
+  transition:
+    width .25s ease,
+    background .25s ease,
+    transform .25s ease,
+    opacity .25s ease;
+  opacity: 0.85;
+}
+.projects-carousel-dot:hover{
+  background: rgba(255,255,255,.48);
+}
+.projects-carousel-dot:focus-visible{
+  outline: 2px solid rgba(30,111,219,.65);
+  outline-offset: 3px;
+}
+.projects-carousel-dot.is-active{
+  width: 22px;
+  background: #1e6fdb;
+  opacity: 1;
+}
 .projects-carousel-stage{
   position: relative;
   margin-top: 14px;
@@ -1553,6 +1591,7 @@ html[dir="rtl"] .laser-highlight-title{
   /* Slightly wider than standard container for a premium feel */
   max-width: min(1280px, 100%);
   margin-inline: auto;
+  min-width: 0;
 }
 .projects-carousel-viewport{
   container-type: inline-size;
@@ -1715,17 +1754,17 @@ html[dir="rtl"] .projects-carousel-copy{
   align-items: flex-start;
 }
 /*
-  Root cause of Arabic page-level horizontal scroll:
-  Under dir=rtl, .projects-carousel-track (width/min-width: max-content)
-  lays out right→left and extends far past the viewport's left edge.
-  That leftward overflow expands document.documentElement.scrollWidth
-  even though .projects-carousel-viewport has overflow-x: auto.
-  Force LTR geometry on the scrollport/track (same approach as clients marquee);
-  slide copy stays RTL via rules above. JS already flips prev/next for RTL.
+  Arabic projects carousel uses native RTL via dir="rtl" on the viewport
+  (see ar/products.html). Contain leftward RTL track bleed at the section
+  so page scrollWidth cannot expand. Nav stays LTR so Prev stays left /
+  Next stays right; JS flips their actions for RTL.
 */
-html[dir="rtl"] .projects-carousel-viewport,
-html[dir="rtl"] .projects-carousel-track{
-  direction: ltr;
+html[dir="rtl"] .projects-carousel{
+  overflow-x: hidden;
+  max-width: 100%;
+}
+html[dir="rtl"] .projects-carousel-viewport{
+  overscroll-behavior-x: contain;
 }
 html[dir="rtl"] .projects-carousel-nav{
   /* Keep Prev left / Next right identical to English mechanics */
@@ -1733,6 +1772,17 @@ html[dir="rtl"] .projects-carousel-nav{
 }
 html[dir="rtl"] .projects-carousel-cta-actions{
   justify-content: flex-start;
+}
+/* Final CTA slide title only — prevent Arabic ascenders/descenders from clipping */
+.projects-carousel-cta .projects-carousel-title{
+  line-height: 1.5;
+  overflow: visible;
+  display: block;
+  -webkit-line-clamp: unset;
+  -webkit-box-orient: unset;
+  padding-block: 0.28em 0.18em;
+  position: relative;
+  z-index: 1;
 }
 .projects-carousel-meta{
   margin: 8px 0 0;
@@ -2625,31 +2675,74 @@ html[dir="rtl"] .fiber-workflow-body{
     white-space: normal;
   }
   .projects-carousel-nav{
-    padding-inline: 10px;
-    align-items: center;
+    /* Mobile: swipe only — hide arrow controls */
+    display: none !important;
   }
-  .projects-carousel-btn{
-    width: 40px;
-    height: 40px;
-    opacity: 0.88;
-    background: rgba(6,8,12,.72);
+  /* CTA: same card size as project slides; title + buttons only */
+  .projects-carousel-cta,
+  .projects-carousel-cta.is-active,
+  .projects-carousel-cta:not(.is-active),
+  .projects-carousel-cta:not(.is-active):hover,
+  .projects-carousel-cta.is-active:hover{
+    aspect-ratio: 5 / 4;
+    height: auto;
+    min-height: 260px;
+    max-height: none;
+    overflow: hidden;
+    margin-top: 0;
+    padding: 0;
   }
-  .projects-carousel-stage:hover .projects-carousel-btn:not(:disabled),
-  .projects-carousel-stage:focus-within .projects-carousel-btn:not(:disabled){
-    opacity: 0.95;
+  .projects-carousel-cta-copy{
+    position: absolute;
+    inset: 0;
+    height: auto;
+    min-height: 0;
+    justify-content: center;
+    align-items: stretch;
+    gap: 14px;
+    padding: 22px 18px;
+    box-sizing: border-box;
   }
-  .projects-carousel-cta{
-    margin-top: 18px;
-    padding: 20px 18px;
+  .projects-carousel-cta .projects-carousel-label,
+  .projects-carousel-cta .projects-carousel-desc,
+  .projects-carousel-cta-note{
+    display: none !important;
+  }
+  .projects-carousel-cta .projects-carousel-title{
+    font-size: clamp(1.08rem, 5.4vw, 1.3rem);
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+    padding-block: 0.2em 0.1em;
+    margin: 0;
+    overflow: visible !important;
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    text-wrap: balance;
+    text-align: center;
   }
   .projects-carousel-cta-actions{
     flex-direction: column;
     align-items: stretch;
-    gap: 10px;
+    gap: 12px;
+    margin-top: 4px;
+    width: 100%;
   }
   .projects-carousel-cta-btn{
     width: 100%;
-    min-height: 44px;
+    min-height: 46px;
+    box-sizing: border-box;
+    justify-content: center;
+    text-align: center;
+  }
+  html[dir="rtl"] .projects-carousel-cta-copy{
+    text-align: center;
+    align-items: stretch;
+  }
+  html[dir="rtl"] .projects-carousel-cta .projects-carousel-title{
+    text-align: center;
+  }
+  html[dir="rtl"] .projects-carousel-cta-actions{
+    justify-content: stretch;
   }
   html[dir="rtl"] .projects-carousel-copy{
     text-align: right;
@@ -5345,7 +5438,9 @@ textarea.field{resize: vertical}
     gap: 12px;
   }
   .why-card{
-    height: 190px;
+    height: auto;
+    min-height: 180px;
+    aspect-ratio: 16 / 10;
     border-radius: 16px;
   }
   .why-title{
@@ -5591,11 +5686,17 @@ textarea.field{resize: vertical}
   }
   html[dir="rtl"] .brand{
     gap: 6px;
-    max-width: min(58vw, 15.5rem);
+    max-width: min(62vw, 16.5rem);
   }
-  html[dir="rtl"] .nav-logo{height: 30px}
-  html[dir="rtl"] .brand-name{font-size: 14px}
-  html[dir="rtl"] .brand-tag{font-size: 8.75px}
+  html[dir="rtl"] .nav-logo{height: 32px}
+  html[dir="rtl"] .brand-name{font-size: 14.5px}
+  html[dir="rtl"] .brand-tag{
+    font-size: 10.5px;
+    color: rgba(186, 198, 214, 0.78);
+    white-space: normal;
+    max-width: 11.5rem;
+    line-height: 1.2;
+  }
   html[dir="rtl"] .about-timeline-body{
     padding-inline-start: 0;
     padding-inline-end: 2.25rem;
@@ -5604,28 +5705,118 @@ textarea.field{resize: vertical}
     padding-inline-start: 0;
     padding-inline-end: 3px;
   }
+
+  /* Footer + secondary links — usable thumb targets */
+  .footer-link{
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 0;
+    padding: 10px 0;
+    line-height: 1.35;
+  }
+  .footer-bottom-link{
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 6px;
+  }
+  .cta-products-aux-link{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 8px 12px;
+    font-size: 13px;
+    color: rgba(255,255,255,.55);
+  }
+  .btn-small{
+    min-height: 44px;
+    padding: 11px 16px;
+  }
+  .contact-link{
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Carousel dots — keep visual size, expand hit area */
+  .projects-carousel-dots{
+    gap: 4px;
+    margin-top: 12px;
+    padding: 4px 8px 8px;
+  }
+  .projects-carousel-dot{
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    background: transparent;
+    opacity: 1;
+    position: relative;
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+  }
+  .projects-carousel-dot::after{
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(255,255,255,.34);
+    transition: width .25s ease, background .25s ease;
+  }
+  .projects-carousel-dot.is-active{
+    width: 44px;
+    background: transparent;
+  }
+  .projects-carousel-dot.is-active::after{
+    width: 22px;
+    background: #1e6fdb;
+  }
+  .projects-carousel-dot:hover{
+    background: transparent;
+  }
+  .projects-carousel-dot:hover::after{
+    background: rgba(255,255,255,.5);
+  }
+  .projects-carousel-dot.is-active:hover::after{
+    background: #1e6fdb;
+  }
+
+  /* Why cards — flexible height for long EN/AR labels */
+  .why-card{
+    height: auto;
+    min-height: 180px;
+    aspect-ratio: 16 / 10;
+  }
 }
 
-@media (max-width: 720px){
-  :root{
-    --section-y: 52px;
-  }
+/* Tablet + phone: hamburger drawer (desktop pill nav remains ≥901px) */
+@media (max-width: 900px){
   .nav-toggle{display:inline-flex; align-items:center; justify-content:center}
   .site-nav{
     position: fixed;
-    top: 66px;
-    left: 12px;
-    right: 12px;
+    top: calc(72px + env(safe-area-inset-top, 0px));
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
     padding: 12px;
     border-radius: 18px;
     border: 1px solid var(--border);
-    background: rgba(11,15,20,.92);
+    background: rgba(11,15,20,.94);
     backdrop-filter: blur(14px);
     box-shadow: var(--shadow);
     display:none;
     flex-direction:column;
     align-items:stretch;
     gap: 8px;
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    z-index: 50;
   }
   .site-nav.is-open{display:flex}
   .nav-panel{
@@ -5640,10 +5831,28 @@ textarea.field{resize: vertical}
     box-shadow: none;
     backdrop-filter: none;
   }
-  .nav-link{padding: 12px 12px; min-height: 44px}
-  .lang-switcher{align-self: center}
-  .lang-btn{min-width: 30px; min-height: 36px}
-  .nav-cta{justify-content:space-between}
+  .nav-link{
+    padding: 12px 12px;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .lang-switcher{
+    align-self: center;
+    padding: 4px;
+    gap: 4px;
+  }
+  .lang-btn{
+    min-width: 44px;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .nav-cta{
+    justify-content:space-between;
+    min-height: 48px;
+    padding: 14px 16px;
+  }
   html[dir="rtl"] .site-nav{margin-inline-end: 0}
   html[dir="rtl"] .nav-panel{
     flex-direction: column;
@@ -5653,11 +5862,27 @@ textarea.field{resize: vertical}
   html[dir="rtl"] .nav-link,
   html[dir="rtl"] .nav-cta{text-align: right}
   html[dir="rtl"] .lang-switcher{align-self: stretch; justify-content: center}
-  html[dir="rtl"] .brand{gap: 6px; max-width: min(58vw, 15.5rem)}
-  html[dir="rtl"] .nav-logo{height: 30px}
-  html[dir="rtl"] .brand-name{font-size: 14px}
-  html[dir="rtl"] .brand-tag{font-size: 8.75px}
+  html[dir="rtl"] .brand{gap: 6px; max-width: min(62vw, 16.5rem)}
+  html[dir="rtl"] .nav-logo{height: 32px}
+  html[dir="rtl"] .brand-name{font-size: 14.5px}
+  html[dir="rtl"] .brand-tag{
+    font-size: 10.5px;
+    color: rgba(186, 198, 214, 0.78);
+    white-space: normal;
+    max-width: 11.5rem;
+    line-height: 1.2;
+  }
   html[dir="rtl"] .nav-cta{justify-content: space-between}
+  body.nav-open{
+    overflow: hidden;
+    touch-action: none;
+  }
+}
+
+@media (max-width: 720px){
+  :root{
+    --section-y: 52px;
+  }
   .check-grid{grid-template-columns: 1fr}
   .feature-grid{grid-template-columns: 1fr}
   .app-grid{grid-template-columns: 1fr}
@@ -5677,8 +5902,9 @@ textarea.field{resize: vertical}
 }
 
 @media (max-width: 390px){
+  /* Keep ≥16px side gutters — do not shrink padding on narrower phones */
   .container{
-    width: min(var(--container), calc(100% - 28px));
+    width: min(var(--container), calc(100% - 32px));
   }
   .hero-title{
     font-size: clamp(24px, 7.2vw, 30px);
@@ -5693,15 +5919,21 @@ textarea.field{resize: vertical}
   .projects-carousel-copy{
     padding: 16px 14px 18px;
   }
-  .projects-carousel-btn{
-    width: 36px;
-    height: 36px;
+  .projects-carousel-cta-copy{
+    padding: 20px 16px;
+  }
+  .hero-copy,
+  .cta-inner,
+  .contact-form-panel,
+  .about-final-cta-panel,
+  .cta-products-panel{
+    padding-inline: 14px;
   }
 }
 
 @media (max-width: 320px){
   .container{
-    width: min(var(--container), calc(100% - 20px));
+    width: min(var(--container), calc(100% - 32px));
   }
   .hero-copy,
   .cta-inner{
@@ -5713,6 +5945,26 @@ textarea.field{resize: vertical}
   }
   .project-text{
     -webkit-line-clamp: 2;
+  }
+  .projects-carousel-cta-copy{
+    padding: 18px 14px;
+    gap: 12px;
+  }
+  .projects-carousel-cta .projects-carousel-title{
+    font-size: 1.05rem;
+    line-height: 1.45;
+    padding-block: 0.2em 0.1em;
+  }
+  .projects-carousel-cta-btn{
+    min-height: 44px;
+    padding-inline: 14px;
+  }
+  html[dir="rtl"] .brand-tag{
+    font-size: 10px;
+    max-width: 10.5rem;
+  }
+  .brand-tag{
+    font-size: 11px;
   }
 }
 
@@ -5815,5 +6067,34 @@ textarea.field{resize: vertical}
   }
   .contact-submit-spinner{
     animation: none;
+  }
+}
+
+/* Production mobile polish — safe areas, sticky offset, edge breathing */
+@supports (padding: max(0px)){
+  .site-header{
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .site-footer{
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+}
+html{
+  scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+@media (max-width: 900px){
+  .header-inner{
+    padding-block: 12px;
+    gap: 12px;
+  }
+  .brand{
+    min-width: 0;
+  }
+  .brand-text{
+    min-width: 0;
+  }
+  .brand-tag{
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

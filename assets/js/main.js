@@ -59,6 +59,7 @@
   function setNavOpen(isOpen) {
     if (!nav || !toggle) return;
     nav.classList.toggle("is-open", isOpen);
+    document.body.classList.toggle("nav-open", isOpen);
     toggle.setAttribute("aria-expanded", String(isOpen));
     toggle.setAttribute("aria-label", isOpen ? t.closeMenu : t.openMenu);
   }
@@ -78,6 +79,25 @@
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") setNavOpen(false);
     });
+
+    document.addEventListener("click", (e) => {
+      if (!nav.classList.contains("is-open")) return;
+      const target = e.target;
+      if (!(target instanceof Node)) return;
+      if (nav.contains(target) || toggle.contains(target)) return;
+      setNavOpen(false);
+    });
+
+    // Close drawer when resizing back to desktop nav
+    const desktopNavMq = window.matchMedia("(min-width: 901px)");
+    const onNavBreakpoint = () => {
+      if (desktopNavMq.matches) setNavOpen(false);
+    };
+    if (typeof desktopNavMq.addEventListener === "function") {
+      desktopNavMq.addEventListener("change", onNavBreakpoint);
+    } else if (typeof desktopNavMq.addListener === "function") {
+      desktopNavMq.addListener(onNavBreakpoint);
+    }
   }
 
   // Subtle sticky-header shadow when scrolling.
@@ -420,10 +440,44 @@
     const viewport = projectCarousel.querySelector("[data-projects-viewport]");
     const prevBtn = projectCarousel.querySelector("[data-carousel-prev]");
     const nextBtn = projectCarousel.querySelector("[data-carousel-next]");
+    const dotsRoot = projectCarousel.querySelector("[data-carousel-dots]");
     if (!viewport || !prevBtn || !nextBtn) return;
 
     const slides = () => [...viewport.querySelectorAll(".projects-carousel-slide")];
-    const isRtl = () => getComputedStyle(viewport).direction === "rtl";
+    // Prefer explicit dir on the viewport (ar/products.html sets dir="rtl")
+    // so RTL mode is independent of any CSS direction overrides.
+    const isRtl = () => {
+      const attr = (viewport.getAttribute("dir") || "").toLowerCase();
+      if (attr === "rtl" || attr === "ltr") return attr === "rtl";
+      return getComputedStyle(viewport).direction === "rtl";
+    };
+
+    function buildDots() {
+      if (!dotsRoot) return;
+      const list = slides();
+      const labelBase =
+        (dotsRoot.getAttribute("aria-label") || "Project slides").trim() || "Project slides";
+      dotsRoot.replaceChildren();
+      list.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "projects-carousel-dot";
+        btn.setAttribute("role", "tab");
+        btn.setAttribute("aria-label", `${labelBase} ${i + 1}`);
+        btn.addEventListener("click", () => scrollToSlide(i));
+        dotsRoot.appendChild(btn);
+      });
+    }
+
+    function updateDots(activeIdx) {
+      if (!dotsRoot) return;
+      [...dotsRoot.querySelectorAll(".projects-carousel-dot")].forEach((dot, i) => {
+        const on = i === activeIdx;
+        dot.classList.toggle("is-active", on);
+        dot.setAttribute("aria-selected", on ? "true" : "false");
+        dot.tabIndex = on ? 0 : -1;
+      });
+    }
 
     function updateActiveSlide() {
       const list = slides();
@@ -442,6 +496,7 @@
         }
       });
       list.forEach((el, i) => el.classList.toggle("is-active", i === bestIdx));
+      updateDots(bestIdx);
     }
 
     function updateCarouselButtons() {
@@ -529,6 +584,7 @@
       { passive: true }
     );
 
+    buildDots();
     scrollToSlide(0, "auto");
     updateCarouselButtons();
   });
