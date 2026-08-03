@@ -1,4 +1,7 @@
 (() => {
+  const WEB3FORMS_ACCESS_KEY = "46d9fe96-e6c8-401b-bb86-14ff39c00057";
+  const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
+
   const form = document.querySelector("[data-contact-form]");
   if (!form) return;
 
@@ -89,6 +92,22 @@
     if (messageEl && message.length < 10) messageEl.classList.add("field-invalid");
   }
 
+  function buildPayload() {
+    const formData = new FormData(form);
+    const honeypot = (formData.get("website") || "").toString().trim();
+
+    // Drop honeypot from the payload sent to Web3Forms.
+    formData.delete("website");
+
+    const payload = Object.fromEntries(formData.entries());
+    payload.access_key = WEB3FORMS_ACCESS_KEY;
+    payload.subject = "New GTS Fiber Website Inquiry";
+    payload.language = lang;
+    payload.from_name = (payload.name || "").toString().trim() || "GTS Fiber Website";
+
+    return { payload, isBot: honeypot !== "" };
+  }
+
   form.addEventListener("submit", async (e) => {
     e.preventDefault();
     setState(null, "");
@@ -103,14 +122,24 @@
 
     setState("is-loading", "");
 
-    const action = form.getAttribute("action") || "contact.php";
+    const { payload, isBot } = buildPayload();
+
+    // Honeypot filled: pretend success without contacting the API.
+    if (isBot) {
+      form.reset();
+      setState("is-success", t.success);
+      feedback?.focus();
+      return;
+    }
 
     try {
-      const res = await fetch(action, {
+      const res = await fetch(WEB3FORMS_ENDPOINT, {
         method: "POST",
-        body: new FormData(form),
-        headers: { Accept: "application/json" },
-        credentials: "same-origin",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify(payload),
       });
 
       let data = null;
@@ -120,16 +149,15 @@
         throw new Error("invalid_json");
       }
 
-      if (!res.ok || !data?.ok) {
+      if (!res.ok || !data?.success) {
         const msg = typeof data?.message === "string" ? data.message : t.network;
-        markFieldErrors();
         setState("is-error", msg);
         feedback?.focus();
         return;
       }
 
       form.reset();
-      setState("is-success", typeof data.message === "string" ? data.message : t.success);
+      setState("is-success", t.success);
       feedback?.focus();
     } catch {
       setState("is-error", t.network);
