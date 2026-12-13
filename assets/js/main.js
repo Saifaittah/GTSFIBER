@@ -10,8 +10,18 @@
   const pageLang = document.documentElement.lang || "en";
   const langSwitcher = document.querySelector("[data-lang-switcher]");
   const i18n = {
-    en: { openMenu: "Open menu", closeMenu: "Close menu" },
-    ar: { openMenu: "فتح القائمة", closeMenu: "إغلاق القائمة" },
+    en: {
+      openMenu: "Open menu",
+      closeMenu: "Close menu",
+      playVideo: "Play video",
+      pauseVideo: "Pause video",
+    },
+    ar: {
+      openMenu: "فتح القائمة",
+      closeMenu: "إغلاق القائمة",
+      playVideo: "تشغيل الفيديو",
+      pauseVideo: "إيقاف الفيديو",
+    },
   };
   const t = i18n[pageLang] || i18n.en;
 
@@ -133,11 +143,18 @@
     if (video) {
       video.removeAttribute("controls");
       video.controls = false;
+      const playIcon = videoPlay.querySelector(".video-play-icon");
+
+      function setPlaying(on) {
+        videoShell.classList.toggle("is-playing", on);
+        videoPlay.setAttribute("aria-label", on ? t.pauseVideo : t.playVideo);
+        if (playIcon) playIcon.textContent = on ? "❚❚" : "▶";
+      }
 
       async function playVideo() {
         try {
           await video.play();
-          videoShell.classList.add("is-playing");
+          setPlaying(true);
         } catch {
           // ignore (browser may block without user gesture)
         }
@@ -145,7 +162,7 @@
 
       function pauseVideo() {
         video.pause();
-        videoShell.classList.remove("is-playing");
+        setPlaying(false);
       }
 
       videoPlay.addEventListener("click", (e) => {
@@ -159,10 +176,10 @@
         if (!video.paused) pauseVideo();
       });
 
-      video.addEventListener("play", () => videoShell.classList.add("is-playing"));
-      video.addEventListener("pause", () => videoShell.classList.remove("is-playing"));
+      video.addEventListener("play", () => setPlaying(true));
+      video.addEventListener("pause", () => setPlaying(false));
       video.addEventListener("ended", () => {
-        videoShell.classList.remove("is-playing");
+        setPlaying(false);
         try {
           video.currentTime = 0;
         } catch {
@@ -182,7 +199,22 @@
       video.playsInline = true;
       video.loop = true;
 
-      if (prefersReducedMotion) return;
+      const saveData = !!(navigator.connection && navigator.connection.saveData);
+      if (prefersReducedMotion || saveData) {
+        video.preload = "none";
+        video.tabIndex = 0;
+        const start = () => {
+          video.play().catch(() => {});
+        };
+        video.addEventListener("click", start);
+        video.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          if (video.paused) start();
+          else video.pause();
+        });
+        return;
+      }
 
       const io = new IntersectionObserver(
         (entries) => {

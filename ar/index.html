@@ -8,10 +8,17 @@
       content="حلول ماكرو فايبر ومايكرو فايبر من GTS Fiber لتسليح الخرسانة بالألياف وتقوية الخرسانة كبديل عملي لحديد التسليح في المشاريع الصناعية والبنية التحتية داخل السعودية."
     />
     <title>GTS Fiber | حلول فايبر متطورة وتسليح الخرسانة بالألياف</title>
+    <link rel="icon" href="../images/favicon.png" type="image/png" />
+    <meta name="theme-color" content="#0B0F14" />
+    <link rel="alternate" hreflang="en" href="../index.html" />
+    <link rel="alternate" hreflang="ar" href="index.html" />
+    <link rel="alternate" hreflang="x-default" href="../index.html" />
+    <link rel="preload" as="image" href="../images/hero-sm.webp" type="image/webp" media="(max-width: 768px)" />
+    <link rel="preload" as="image" href="../images/hero.webp" type="image/webp" media="(min-width: 769px)" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
     <link rel="stylesheet" href="../assets/css/style.css" />
     <script defer src="../assets/js/main.js"></script>
@@ -22,7 +29,7 @@
     <header class="site-header" data-header>
       <div class="container header-inner">
         <a class="brand" href="index.html" aria-label="الصفحة الرئيسية GTS Fiber">
-          <img src="../images/logo.png" alt="GTS Fiber Logo" class="nav-logo" />
+          <img src="../images/logo.webp" alt="" width="192" height="192" class="nav-logo" decoding="async" />
           <span class="brand-text">
             <span class="brand-name">GTS Fiber</span>
             <span class="brand-tag">حلول الخرسانة المسلحة بالألياف</span>
@@ -89,12 +96,14 @@
           <div class="video-shell" data-video-shell>
             <video
               class="video-player"
-              src="../videos/gts-arabic.webm"
-              preload="metadata"
+              poster="../videos/posters/gts-arabic.jpg"
+              preload="none"
               playsinline
               controlslist="nodownload noplaybackrate noremoteplayback"
               disablepictureinpicture
-            ></video>
+            >
+              <source src="../videos/gts-arabic.webm" type="video/webm" />
+            </video>
             <button class="video-play" type="button" aria-label="تشغيل الفيديو" data-video-play>
               <span class="video-play-icon" aria-hidden="true">▶</span>
             </button>
@@ -110,16 +119,20 @@
           </div>
 
           <div class="why-grid">
-            <figure class="why-card" style="background-image: url('../images/why-gts-section/steel-replacement.jpg');">
+            <figure class="why-card">
+              <img class="why-card-media" src="../images/why-gts-section/steel-replacement.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async" />
               <figcaption class="why-title">بديل حديد التسليح</figcaption>
             </figure>
-            <figure class="why-card" style="background-image: url('../images/why-gts-section/crack-control.png');">
+            <figure class="why-card">
+              <img class="why-card-media" src="../images/why-gts-section/crack-control.webp" alt="" width="1400" height="921" loading="lazy" decoding="async" />
               <figcaption class="why-title">تقليل التشققات</figcaption>
             </figure>
-            <figure class="why-card" style="background-image: url('../images/why-gts-section/heavy-load.jpg'); background-position: center 62%;">
+            <figure class="why-card why-card--heavy">
+              <img class="why-card-media" src="../images/why-gts-section/heavy-load.webp" alt="" width="1400" height="788" loading="lazy" decoding="async" />
               <figcaption class="why-title">أداء أعلى للأحمال الثقيلة</figcaption>
             </figure>
-            <figure class="why-card" style="background-image: url('../images/why-gts-section/fast-installation.jpg');">
+            <figure class="why-card">
+              <img class="why-card-media" src="../images/why-gts-section/fast-installation.webp" alt="" width="1400" height="1050" loading="lazy" decoding="async" />
               <figcaption class="why-title">تنفيذ أسرع بتكلفة أقل</figcaption>
             </figure>
           </div>
@@ -226,23 +239,23 @@
             <div class="clients-marquee" role="list">
               <div class="clients-marquee-inner" aria-hidden="false">
                 <div class="clients-track">
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/aramco.png" alt="Aramco" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/modon.png" alt="MODON" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-housing.png" alt="Ministry of Housing" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-finance.png" alt="Ministry of Finance" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/mobily.png" alt="Mobily" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/stc.png" alt="STC" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/egyptian-army.png" alt="Egyptian Army" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/aramco.webp" width="480" height="170" decoding="async" alt="Aramco" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/modon.webp" width="480" height="480" decoding="async" alt="MODON" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-housing.webp" width="480" height="480" decoding="async" alt="Ministry of Housing" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-finance.webp" width="480" height="179" decoding="async" alt="Ministry of Finance" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/mobily.webp" width="480" height="480" decoding="async" alt="Mobily" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/stc.webp" width="480" height="480" decoding="async" alt="STC" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/egyptian-army.webp" width="480" height="480" decoding="async" alt="Egyptian Army" loading="lazy" /></div>
                 </div>
                 <!-- Duplicate for seamless loop -->
                 <div class="clients-track" aria-hidden="true">
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/aramco.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/modon.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-housing.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-finance.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/mobily.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/stc.png" alt="" loading="lazy" /></div>
-                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/egyptian-army.png" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/aramco.webp" width="480" height="170" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/modon.webp" width="480" height="480" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-housing.webp" width="480" height="480" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/ministry-finance.webp" width="480" height="179" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/mobily.webp" width="480" height="480" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/stc.webp" width="480" height="480" decoding="async" alt="" loading="lazy" /></div>
+                <div class="client-item" role="listitem"><img class="client-logo" src="../images/clients/egyptian-army.webp" width="480" height="480" decoding="async" alt="" loading="lazy" /></div>
                 </div>
               </div>
             </div>
@@ -345,6 +358,7 @@
           <div class="footer-head">معلومات التواصل</div>
           <a class="footer-link" href="mailto:info@gtsfiber.com">info@gtsfiber.com</a>
           <a class="footer-link" href="tel:+966549090903" dir="ltr">+966 54 909 0903</a>
+          <a class="footer-link" href="contact.html#egypt-distributor">الموزّع في مصر</a>
           <div class="footer-meta">المملكة العربية السعودية</div>
         </div>
       </div>
