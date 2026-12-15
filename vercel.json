@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    { "source": "/index.html", "destination": "/", "permanent": true },
+    { "source": "/index.html/", "destination": "/", "permanent": true },
+    { "source": "/ar", "destination": "/ar/", "permanent": true },
+    { "source": "/ar/index.html", "destination": "/ar/", "permanent": true },
+    { "source": "/ar/index.html/", "destination": "/ar/", "permanent": true },
+    { "source": "/products.html/", "destination": "/products.html", "permanent": true },
+    { "source": "/about.html/", "destination": "/about.html", "permanent": true },
+    { "source": "/contact.html/", "destination": "/contact.html", "permanent": true },
+    { "source": "/ar/products.html/", "destination": "/ar/products.html", "permanent": true },
+    { "source": "/ar/about.html/", "destination": "/ar/about.html", "permanent": true },
+    { "source": "/ar/contact.html/", "destination": "/ar/contact.html", "permanent": true }
+  ]
+}
