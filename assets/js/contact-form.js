@@ -1,5 +1,5 @@
 (() => {
-  const WEB3FORMS_ACCESS_KEY = "46d9fe96-e6c8-401b-bb86-14ff39c00057";
+  const WEB3FORMS_ACCESS_KEY = "d4d601b2-eab7-46ac-ba97-f41a4fcb3edc";
   const WEB3FORMS_ENDPOINT = "https://api.web3forms.com/submit";
 
   const form = document.querySelector("[data-contact-form]");

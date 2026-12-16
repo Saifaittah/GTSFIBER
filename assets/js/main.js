@@ -6,7 +6,7 @@
   const years = document.querySelectorAll("[data-year]");
   const staticSubmit = document.querySelector("[data-static-submit]");
   const videoShell = document.querySelector("[data-video-shell]");
-  const videoPlay = document.querySelector("[data-video-play]");
+  const videoModal = document.querySelector("[data-video-modal]");
   const pageLang = document.documentElement.lang || "en";
   const langSwitcher = document.querySelector("[data-lang-switcher]");
   const i18n = {
@@ -137,55 +137,139 @@
     });
   }
 
-  // Video intro — custom play only (no native controls / dual play buttons).
-  if (videoShell && videoPlay) {
+  // Homepage video — autoplay with sound in view, one element moved into the popup.
+  if (videoShell && videoModal) {
     const video = videoShell.querySelector("video");
-    if (video) {
-      video.removeAttribute("controls");
+    const stage = videoModal.querySelector("[data-video-stage]");
+    const dialog = videoModal.querySelector("[role='dialog']");
+    const closeBtn = videoModal.querySelector(".video-modal-close");
+    if (video && stage && dialog && closeBtn) {
+      let modalOpen = false;
+      let shellVisible = false;
+      let placeholder = null;
+      let lockedScrollY = 0;
+
+      video.muted = false;
+      video.volume = 1;
+      video.playsInline = true;
       video.controls = false;
-      const playIcon = videoPlay.querySelector(".video-play-icon");
+      video.removeAttribute("controls");
 
-      function setPlaying(on) {
-        videoShell.classList.toggle("is-playing", on);
-        videoPlay.setAttribute("aria-label", on ? t.pauseVideo : t.playVideo);
-        if (playIcon) playIcon.textContent = on ? "❚❚" : "▶";
-      }
-
-      async function playVideo() {
-        try {
-          await video.play();
-          setPlaying(true);
-        } catch {
-          // ignore (browser may block without user gesture)
+      function playInView() {
+        if (video.ended || modalOpen) return;
+        video.playsInline = true;
+        const pending = video.play();
+        if (pending && typeof pending.catch === "function") {
+          pending.catch(() => {
+            const retry = () => {
+              document.removeEventListener("pointerdown", retry, true);
+              document.removeEventListener("keydown", retry, true);
+              if (modalOpen || !shellVisible || video.ended) return;
+              video.muted = false;
+              video.play().catch(() => {});
+            };
+            document.addEventListener("pointerdown", retry, true);
+            document.addEventListener("keydown", retry, true);
+          });
         }
       }
 
-      function pauseVideo() {
-        video.pause();
-        setPlaying(false);
+      function holdPosition(time, shouldPlay) {
+        const restore = () => {
+          if (Number.isFinite(time) && Math.abs(video.currentTime - time) > 0.35) {
+            try { video.currentTime = time; } catch { /* ignore */ }
+          }
+          if (shouldPlay && video.paused && !video.ended) {
+            const pending = video.play();
+            if (pending && typeof pending.catch === "function") pending.catch(() => {});
+          }
+        };
+        restore();
+        window.requestAnimationFrame(restore);
       }
 
-      videoPlay.addEventListener("click", (e) => {
-        e.stopPropagation();
-        if (video.paused) playVideo();
-        else pauseVideo();
+      function lockScroll() {
+        lockedScrollY = window.scrollY || window.pageYOffset || 0;
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.overflow = "hidden";
+      }
+
+      function unlockScroll() {
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        window.scrollTo(0, lockedScrollY);
+      }
+
+      function openModal() {
+        if (modalOpen) return;
+        modalOpen = true;
+        const time = video.currentTime;
+        const shouldPlay = !video.paused && !video.ended;
+        placeholder = document.createElement("div");
+        placeholder.className = "video-player";
+        placeholder.setAttribute("aria-hidden", "true");
+        videoShell.insertBefore(placeholder, video);
+        stage.appendChild(video);
+        video.controls = true;
+        video.playsInline = true;
+        videoModal.hidden = false;
+        lockScroll();
+        closeBtn.focus();
+        holdPosition(time, shouldPlay);
+      }
+
+      function closeModal() {
+        if (!modalOpen) return;
+        const time = video.currentTime;
+        const shouldPlay = !video.paused && !video.ended && shellVisible;
+        video.controls = false;
+        video.removeAttribute("controls");
+        if (placeholder && placeholder.parentNode) placeholder.replaceWith(video);
+        else videoShell.insertBefore(video, videoShell.querySelector("[data-video-expand]"));
+        placeholder = null;
+        videoModal.hidden = true;
+        modalOpen = false;
+        unlockScroll();
+        const expandBtn = videoShell.querySelector("[data-video-expand]");
+        if (expandBtn) expandBtn.focus();
+        holdPosition(time, shouldPlay);
+        if (!shellVisible) video.pause();
+      }
+
+      videoShell.addEventListener("click", () => {
+        if (!modalOpen) openModal();
       });
 
-      // Tap the video surface to pause; resume via custom play button only.
-      video.addEventListener("click", () => {
-        if (!video.paused) pauseVideo();
+      videoModal.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("[data-video-close]")) closeModal();
       });
 
-      video.addEventListener("play", () => setPlaying(true));
-      video.addEventListener("pause", () => setPlaying(false));
-      video.addEventListener("ended", () => {
-        setPlaying(false);
-        try {
-          video.currentTime = 0;
-        } catch {
-          /* ignore */
+      document.addEventListener("keydown", (event) => {
+        if (!modalOpen) return;
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closeModal();
+          return;
+        }
+        if (event.key !== "Tab") return;
+        if (!dialog.contains(document.activeElement)) {
+          event.preventDefault();
+          closeBtn.focus();
         }
       });
+
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (modalOpen) return;
+            shellVisible = entry.isIntersecting;
+            if (entry.isIntersecting) playInView();
+            else video.pause();
+          });
+        },
+        { threshold: 0.35 }
+      );
+      io.observe(videoShell);
     }
   }
 
